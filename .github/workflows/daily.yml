@@ -1,0 +1,60 @@
+name: Daily facts
+
+on:
+  schedule:
+    # The first run of a day does the work. The others only step in if it failed.
+    - cron: "23 1 * * *"
+    - cron: "23 9 * * *"
+    - cron: "23 17 * * *"
+  workflow_dispatch:
+
+# Never two at once, and never stop one that is publishing.
+concurrency:
+  group: facts
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  PUBLIC_KEY: rSvBJK2nDtqcEAH4f4eFHBAhoozHX8cqEJoVUGvUl0A=
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  facts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Get the files of the last run
+        run: scripts/restore.sh
+
+      - name: Collect what changed and build the files
+        id: build
+        env:
+          # Only this step can sign.
+          FACTS_KEY: ${{ secrets.FACTS_KEY }}
+          FACTS_CONTACT: https://github.com/${{ github.repository }}
+        run: scripts/build.sh
+
+      - name: Check the files as a phone would read them
+        if: steps.build.outputs.new == 'true'
+        run: java -Xmx4g -jar build-facts.jar check work "$PUBLIC_KEY" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish
+        if: steps.build.outputs.new == 'true'
+        run: scripts/publish.sh
+
+      - name: Keep what was collected for the next try
+        if: failure() || cancelled()
+        run: scripts/save-state.sh
+
+      - name: Tell that it failed
+        if: failure()
+        run: scripts/report.sh failed
+
+      - name: Tell that it works again
+        if: success()
+        run: scripts/report.sh fine
