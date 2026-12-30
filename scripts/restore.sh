@@ -7,7 +7,14 @@ if ! gh release view facts >/dev/null 2>&1; then
 fi
 assets=$(gh release view facts --json assets --jq '.assets[].name')
 has() { grep -qx "$1" <<<"$assets"; }
-if has state; then gh release download facts --pattern state --dir work; else cp seed/state work/state; fi
+cp seed/state work/state
+sha256sum seed/state | cut -c1-64 > work/seed.id
+if has state && has seed.id; then
+  mkdir -p work/online
+  gh release download facts --pattern state --pattern seed.id --dir work/online
+  # A new seed in this repository wins over a state that grew from an older one.
+  if cmp -s work/seed.id work/online/seed.id; then mv work/online/state work/state; fi
+fi
 if has index.facts; then
   gh release download facts --pattern index.facts --dir work/files
   newest=$(grep -E '^pack-[0-9]+\.facts$' <<<"$assets" | sort -t- -k2 -n | tail -1)

@@ -7,6 +7,7 @@ day=$(basename "$newest" | tr -dc 0-9)
 upload "$newest"
 [ -f "work/files/change-$day.facts" ] && upload "work/files/change-$day.facts"
 upload work/state
+upload work/seed.id
 upload work/files/index.facts
 # Files that no list names any more. If this fails, they only take up room.
 gh release view facts --json assets --jq '.assets[].name' | grep '\.facts$' | grep -vxFf work/keep.txt | while read -r old; do gh release delete-asset facts "$old" --yes || true; done || true

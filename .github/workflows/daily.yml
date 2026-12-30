@@ -36,7 +36,6 @@ jobs:
         env:
           # Only this step can sign.
           FACTS_KEY: ${{ secrets.FACTS_KEY }}
-          FACTS_CONTACT: https://github.com/${{ github.repository }}
         run: scripts/build.sh
 
       - name: Check the files as a phone would read them

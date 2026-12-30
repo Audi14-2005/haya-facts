@@ -12,6 +12,7 @@ request for a file, and they accept only files with the right signature.
 | `pack-*.facts` | All facts of a day |
 | `change-*.facts` | What changed since the day before |
 | `state` | What the job remembers for the next day |
+| `seed.id` | Which start file the state grew from |
 
 ## Sources and licence
 
