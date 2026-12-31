@@ -20,6 +20,8 @@ permissions:
 env:
   PUBLIC_KEY: rSvBJK2nDtqcEAH4f4eFHBAhoozHX8cqEJoVUGvUl0A=
   GH_TOKEN: ${{ github.token }}
+  # Wikipedia asks for a page that tells who is reading.
+  FACTS_CONTACT: https://github.com/${{ github.repository }}
 
 jobs:
   facts:
