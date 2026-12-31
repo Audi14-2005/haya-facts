@@ -7,6 +7,10 @@ on:
     - cron: "23 9 * * *"
     - cron: "23 17 * * *"
   workflow_dispatch:
+  # A new start file or a new builder is used at once.
+  push:
+    branches: [main]
+    paths: ["seed/**", "build-facts.jar", "scripts/**"]
 
 # Never two at once, and never stop one that is publishing.
 concurrency:
